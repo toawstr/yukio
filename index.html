@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>英霊の声 // Voice of the Glorious Dead</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Major+Mono+Display&family=Noto+Sans+JP:wght@900&family=VT323&display=swap" rel="stylesheet">
+    <style>
+        /*
+        * AESTHETIC: Techno-Grim, Dystopian, Glitch, CRT failure.
+        * The core idea is to deconstruct the text into individual characters (spans)
+        * and apply multiple, randomized animations to each. This creates true chaos
+        * rather than a uniform, predictable glitch effect. Pseudo-elements are used
+        * for the classic "sliced text" glitch look. The background is a composite
+        * of multiple layers: a CRT scanline effect, a matrix-style rain of
+        * characters, and floating, distorted grim phrases to enhance the atmosphere.
+        */
+
+        :root {
+            --background-color: #010002;
+            --main-text-color: #d0d0d0;
+            --glitch-cyan: #00ffff;
+            --glitch-magenta: #ff00ff;
+            --blood-red: #b80000;
+            --dark-red: #6e0000;
+            --noise-intensity: 0.08; /* Lower for less intense static */
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--background-color);
+            font-family: 'Noto Sans JP', sans-serif;
+            font-weight: 900;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--main-text-color);
+        }
+
+        /* --- BACKGROUND LAYERS --- */
+
+        /* Layer 1: Matrix Rain Canvas */
+        #matrix-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            opacity: 0.4;
+        }
+
+        /* Layer 2: CRT Scanlines */
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: repeating-linear-gradient(
+                0deg,
+                rgba(255, 255, 255, 0.05),
+                rgba(255, 255, 255, 0.05) 1px,
+                transparent 1px,
+                transparent 4px
+            );
+            pointer-events: none;
+            z-index: 100;
+            opacity: 0.5;
+        }
+
+        /* Layer 3: Noise/Static Overlay */
+        body::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 101;
+            animation: noise 2s linear infinite;
+        }
+
+        @keyframes noise {
+            0%, 100% { background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="50%" font-size="100" fill="rgba(100,0,100,0.1)">*</text></svg>'); }
+            10% { background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 150"><text y="50%" font-size="150" fill="rgba(0,100,100,0.1)">+</text></svg>'); }
+            20% { background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><text y="50%" font-size="200" fill="rgba(100,100,0,0.1)">%</text></svg>'); }
+            /* This is a trick to generate noise without external files */
+            /* In a real scenario, a small base64 png would be more performant */
+        }
+
+
+        /* Layer 4: Distorted Background Phrases */
+        .background-phrase {
+            position: absolute;
+            font-family: 'Major Mono Display', monospace;
+            font-size: 2vw;
+            color: rgba(100, 100, 100, 0.1);
+            z-index: 2;
+            filter: blur(2px);
+            will-change: transform, opacity;
+            animation: phrase-drift 20s linear infinite, phrase-glitch 5s steps(1, end) infinite;
+        }
+
+        @keyframes phrase-drift {
+            0% { transform: translate(0, 0); }
+            50% { transform: translate(20px, 10px); }
+            100% { transform: translate(0, 0); }
+        }
+        @keyframes phrase-glitch {
+            0%, 100% { opacity: 0.1; }
+            50% { opacity: 0.05; text-shadow: 2px 2px var(--glitch-cyan); }
+            50.2% { opacity: 0.1; text-shadow: -2px -2px var(--glitch-magenta); }
+        }
+
+
+        /* --- MAIN CONTENT STYLING --- */
+        .container {
+            position: relative;
+            z-index: 10;
+            padding: 2rem;
+            text-align: left;
+            max-width: 900px;
+            width: 90%;
+            transform: perspective(1000px) rotateX(var(--rotX, 0deg)) rotateY(var(--rotY, 0deg));
+            transition: transform 0.1s ease-out;
+        }
+
+        .quote, .translation, .author {
+            margin-bottom: 2em;
+        }
+        
+        /* Each character is a span for individual animation */
+        .char {
+            display: inline-block;
+            position: relative;
+            font-weight: 900;
+            font-size: clamp(1.5rem, 4vw, 2.5rem);
+            will-change: transform, text-shadow, opacity;
+            animation-name: text-shadow-glitch, position-glitch, opacity-flicker;
+            animation-timing-function: linear, steps(1, end), linear;
+            animation-iteration-count: infinite, infinite, infinite;
+            animation-duration: var(--duration1, 3s);
+            animation-delay: var(--delay1, 0s);
+        }
+
+        .char::before, .char::after {
+            content: attr(data-char);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--background-color);
+            clip: rect(0, 0, 0, 0);
+            will-change: transform, clip;
+        }
+        
+        /* The sliced text effect */
+        .char::before {
+            animation: slice-glitch1 3s infinite linear;
+            animation-delay: var(--delay2, 0s);
+        }
+        
+        .char::after {
+            animation: slice-glitch2 3s infinite linear;
+            animation-delay: var(--delay3, 0s);
+        }
+        
+        /* Different fonts for different parts */
+        .translation .char {
+            font-family: 'VT323', monospace;
+            font-size: clamp(1rem, 2.5vw, 1.5rem);
+            font-weight: normal;
+        }
+        
+        .author .char {
+            font-family: 'Major Mono Display', monospace;
+            font-size: clamp(1.2rem, 3vw, 1.8rem);
+            font-weight: normal;
+        }
+        
+        /* --- THE BLOOD-RED FINAL LINE --- */
+        .ominous-line .char {
+             /* Override colors for a more intense, blood-red effect */
+             --glitch-cyan: var(--dark-red);
+             --glitch-magenta: var(--blood-red);
+        }
+
+        .ominous-line .char::before, .ominous-line .char::after {
+            animation-name: slice-glitch1, blood-pulse;
+            animation-duration: 3s, 2s;
+            animation-iteration-count: infinite, infinite;
+        }
+
+
+        /* --- KEYFRAME ANIMATIONS --- */
+
+        /* 1. RGB Text Shadow Glitch */
+        @keyframes text-shadow-glitch {
+            0% { text-shadow: 0 0 var(--glitch-cyan), 0 0 var(--glitch-magenta); }
+            2% { text-shadow: 2px 2px var(--glitch-cyan), -2px -2px var(--glitch-magenta); }
+            4% { text-shadow: 0 0 var(--glitch-cyan), 0 0 var(--glitch-magenta); }
+            4.5% { text-shadow: 0.5em 0.3em 0 var(--glitch-cyan), -0.5em -0.3em 0 var(--glitch-magenta); }
+            5% { text-shadow: 0 0 var(--glitch-cyan), 0 0 var(--glitch-magenta); }
+            40% { text-shadow: 0 0 var(--glitch-cyan), 0 0 var(--glitch-magenta); }
+            40.1% { text-shadow: -3px 0px var(--glitch-cyan), 3px 0px var(--glitch-magenta); }
+            40.2% { text-shadow: 0 0 var(--glitch-cyan), 0 0 var(--glitch-magenta); }
+            80% { text-shadow: 0 0 var(--glitch-cyan), 0 0 var(--glitch-magenta); }
+            80.1% { text-shadow: 5px 3px var(--glitch-cyan), -5px -3px var(--glitch-magenta); }
+            80.2% { text-shadow: 0 0 var(--glitch-cyan), 0 0 var(--glitch-magenta); }
+            100% { text-shadow: 0 0 var(--glitch-cyan), 0 0 var(--glitch-magenta); }
+        }
+
+        /* 2. Position/Transform Glitch (Inclination, skewing, movement) */
+        @keyframes position-glitch {
+            0%, 4.9%, 6.1%, 100% { transform: none; }
+            5% { transform: translate(-5px, -10px) skewX(15deg); }
+            5.5% { transform: translate(10px, 2px) skewY(-10deg) rotate(5deg); }
+            6% { transform: translate(3px, -8px) skewX(-5deg); }
+            40% { transform: none; }
+            40.1% { transform: translate(8px, 8px) rotate(-8deg); }
+            40.3% { transform: none; }
+            80% { transform: none; }
+            80.1% { transform: translate(-10px, 5px) skewY(12deg) rotate(10deg); }
+            80.3% { transform: none; }
+        }
+        
+        /* 3. Opacity Flicker */
+        @keyframes opacity-flicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 1; }
+            50.1% { opacity: var(--opacity-target, 0.5); }
+            50.5% { opacity: 1; }
+            80% { opacity: 1; }
+            80.1% { opacity: var(--opacity-target, 0.2); }
+            80.3% { opacity: 1; }
+        }
+
+        /* 4. Sliced Text Glitch (Pseudo-elements) */
+        @keyframes slice-glitch1 {
+            0% { clip: rect(42px, 9999px, 44px, 0); transform: skew(0.53deg); }
+            5% { clip: rect(79px, 9999px, 81px, 0); transform: skew(0.92deg); }
+            10% { clip: rect(2px, 9999px, 4px, 0); transform: skew(0.85deg); }
+            15% { clip: rect(22px, 9999px, 24px, 0); transform: skew(0.2deg); }
+            20% { clip: rect(69px, 9999px, 71px, 0); transform: skew(0.1deg); }
+            25% { clip: rect(4px, 9999px, 6px, 0); transform: skew(0.2deg); }
+            30% { clip: rect(15px, 9999px, 17px, 0); transform: skew(0.81deg); }
+            35% { clip: rect(89px, 9999px, 91px, 0); transform: skew(0.04deg); }
+            40% { clip: rect(31px, 9999px, 33px, 0); transform: skew(0.91deg); }
+            45% { clip: rect(21px, 9999px, 23px, 0); transform: skew(0.87deg); }
+            50% { clip: rect(74px, 9999px, 76px, 0); transform: skew(0.86deg); }
+            55% { clip: rect(3px, 9999px, 5px, 0); transform: skew(0.83deg); }
+            60% { clip: rect(42px, 9999px, 44px, 0); transform: skew(0.72deg); }
+            65% { clip: rect(81px, 9999px, 83px, 0); transform: skew(0.89deg); }
+            70% { clip: rect(25px, 9999px, 27px, 0); transform: skew(0.99deg); }
+            75% { clip: rect(39px, 9999px, 41px, 0); transform: skew(0.69deg); }
+            80% { clip: rect(73px, 9999px, 75px, 0); transform: skew(0.58deg); }
+            85% { clip: rect(2px, 9999px, 4px, 0); transform: skew(0.8deg); }
+            90% { clip: rect(98px, 9999px, 100px, 0); transform: skew(0.83deg); }
+            95% { clip: rect(51px, 9999px, 53px, 0); transform: skew(0.28deg); }
+            100% { clip: rect(8px, 9999px, 10px, 0); transform: skew(0.09deg); }
+        }
+
+        @keyframes slice-glitch2 {
+            0% { transform: translate(-2px, -4px); }
+            10% { transform: translate(5px, 2px); }
+            20% { transform: translate(-5px, 0px); }
+            30% { transform: translate(3px, 4px); }
+            40% { transform: translate(2px, -3px); }
+            50% { transform: translate(-8px, -1px); }
+            60% { transform: translate(4px, 3px); }
+            70% { transform: translate(-2px, -5px); }
+            80% { transform: translate(6px, 1px); }
+            90% { transform: translate(-7px, 0); }
+            100% { transform: translate(2px, -4px); }
+        }
+        
+        /* 5. Blood Pulse effect for the final line */
+        @keyframes blood-pulse {
+            0%, 100% { text-shadow: 0 0 5px var(--dark-red); }
+            50% { text-shadow: 0 0 20px var(--blood-red), 0 0 30px var(--blood-red); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <canvas id="matrix-canvas"></canvas>
+
+    <div class="container" id="container">
+        <div class="quote">
+            <p>〝 英霊の声が聞えぬか、諸君。 〟</p>
+            <p>〝 諸君が聞きわけるべきなのは、甘ったるい、欺瞞に満ちた日本人の声ではない。 〟</p>
+            <p>〝 もっとも強く、もっとも痛切な、あの黙した声であるべきだ。 〟</p>
+            <p class="ominous-line">〝 われわれは、あの声にこそ耳を傾けなければならぬ。 〟</p>
+        </div>
+        <div class="translation">
+            <p>*Do you not hear them, the voices of the glorious dead?*</p>
+            <p>*What you should be listening to is not the honeyed, deceptive voices of Japanese today.*</p>
+            <p>*It should be that most powerful, most poignant, silent voice.*</p>
+            <p>*It is to that voice that we must bend our ears.*</p>
+        </div>
+        <div class="author">
+            <p>— 三島 由紀夫 // Yukio Mishima, November 25, 1970</p>
+        </div>
+    </div>
+
+    <script>
+        // --- SCRIPT FOR RANDOMIZATION AND DYNAMIC EFFECTS ---
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const container = document.getElementById('container');
+
+            // 1. Wrap every character in a <span>
+            // This is the most crucial step for individual animations.
+            container.querySelectorAll('p').forEach(p => {
+                const text = p.textContent.trim();
+                p.innerHTML = ''; // Clear original content
+                for (const char of text) {
+                    const span = document.createElement('span');
+                    if (char === ' ') {
+                        span.innerHTML = '&nbsp;'; // Use non-breaking space
+                        span.classList.add('space');
+                    } else {
+                        span.textContent = char;
+                        span.setAttribute('data-char', char);
+                        span.classList.add('char');
+                    }
+                    p.appendChild(span);
+                }
+            });
+
+            // 2. Apply randomized CSS variables for chaotic animations
+            const chars = document.querySelectorAll('.char');
+            chars.forEach(char => {
+                const duration1 = Math.random() * 4 + 2; // duration between 2s and 6s
+                const delay1 = Math.random() * 5;
+                const delay2 = Math.random() * 5;
+                const delay3 = Math.random() * 5;
+                const opacityTarget = Math.random() * 0.6 + 0.1; // opacity between 0.1 and 0.7
+
+                char.style.setProperty('--duration1', `${duration1}s`);
+                char.style.setProperty('--delay1', `${delay1}s`);
+                char.style.setProperty('--delay2', `${delay2}s`);
+                char.style.setProperty('--delay3', `${delay3}s`);
+                char.style.setProperty('--opacity-target', `${opacityTarget}`);
+            });
+
+            // 3. Add distorted background phrases
+            const phrases = [
+                'すべてが失われた', '偽りの平和', '沈黙の声', '堕落', '虚無', '最後の侍', '日本の魂', '忠義'
+            ];
+            const body = document.body;
+            for (let i = 0; i < 15; i++) { // Create 15 phrases
+                const phraseEl = document.createElement('div');
+                phraseEl.classList.add('background-phrase');
+                phraseEl.textContent = phrases[Math.floor(Math.random() * phrases.length)];
+                phraseEl.style.top = `${Math.random() * 100}vh`;
+                phraseEl.style.left = `${Math.random() * 100}vw`;
+                phraseEl.style.animationDelay = `${Math.random() * 10}s`;
+                phraseEl.style.animationDuration = `${Math.random() * 20 + 15}s`;
+                body.appendChild(phraseEl);
+            }
+            
+            // 4. Matrix rain effect
+            const canvas = document.getElementById('matrix-canvas');
+            const ctx = canvas.getContext('2d');
+
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const katakana = 'アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾドボポヴッン';
+            const latin = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            const nums = '0123456789';
+            const alphabet = katakana + latin + nums;
+
+            const fontSize = 16;
+            const columns = Math.floor(canvas.width / fontSize);
+
+            const rainDrops = [];
+            for (let x = 0; x < columns; x++) {
+                rainDrops[x] = 1;
+            }
+
+            const drawMatrix = () => {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                ctx.fillStyle = '#0F0';
+                ctx.font = fontSize + 'px monospace';
+
+                for (let i = 0; i < rainDrops.length; i++) {
+                    const text = alphabet.charAt(Math.floor(Math.random() * alphabet.length));
+                    ctx.fillText(text, i * fontSize, rainDrops[i] * fontSize);
+
+                    if (rainDrops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                        rainDrops[i] = 0;
+                    }
+                    rainDrops[i]++;
+                }
+            };
+
+            setInterval(drawMatrix, 40);
+
+            window.addEventListener('resize', () => {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            });
+            
+             // 5. Mouse move effect to give a slight 3D perspective shift
+            document.body.addEventListener('mousemove', (e) => {
+                const { clientX, clientY } = e;
+                const { innerWidth, innerHeight } = window;
+                const rotX = ((clientY / innerHeight) - 0.5) * -15; // Max 7.5deg tilt
+                const rotY = ((clientX / innerWidth) - 0.5) * 15; // Max 7.5deg tilt
+                container.style.setProperty('--rotX', `${rotX}deg`);
+                container.style.setProperty('--rotY', `${rotY}deg`);
+            });
+        });
+    </script>
+</body>
+</html>
